@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💎 קהילת היהלומים</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1A1A2E;
+    color: #F0E6D3;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    direction: rtl;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+  .header {
+    background: linear-gradient(135deg, #0F3460 0%, #1A1A2E 100%);
+    border-bottom: 2px solid #C9A84C;
+    padding: 24px 20px 18px;
+  }
+  .header-inner { max-width: 720px; margin: 0 auto; }
+  .header h1 { font-size: 22px; color: #C9A84C; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .header p { color: #8B7355; font-size: 13px; margin-top: 4px; }
+  .main { max-width: 720px; margin: 0 auto; padding: 18px 14px; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .search-input {
+    flex: 1; min-width: 150px;
+    background: #0d1b35;
+    border: 1px solid #8B7355;
+    border-radius: 8px;
+    color: #F0E6D3;
+    padding: 10px 14px;
+    font-size: 15px;
+    direction: rtl;
+    outline: none;
+    font-family: inherit;
+  }
+  .search-input::placeholder { color: #8B7355; }
+  .btn {
+    border: none; border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 700; font-size: 14px;
+    cursor: pointer; white-space: nowrap;
+    font-family: inherit;
+  }
+  .btn-gold { background: #C9A84C; color: #1A1A2E; }
+  .btn-outline { background: transparent; color: #C9A84C; border: 1px solid #C9A84C; }
+  .btn:active { opacity: 0.8; }
+  .count { color: #8B7355; font-size: 13px; margin-bottom: 12px; }
+  .card {
+    background: #16213E;
+    border: 1px solid #2a3a5c;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-info { flex: 1; }
+  .card-name { font-weight: 700; font-size: 16px; color: #F0E6D3; }
+  .card-role { color: #a8c4e0; font-size: 13px; margin-top: 4px; line-height: 1.4; }
+  .card-area { color: #8B7355; font-size: 13px; margin-top: 6px; }
+  .card-notes {
+    margin-top: 10px;
+    background: #0d1b35;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #c0cfe0;
+    border-right: 3px solid #C9A84C;
+    line-height: 1.4;
+  }
+  .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .btn-icon {
+    border: none; border-radius: 6px;
+    padding: 6px 10px; cursor: pointer;
+    font-size: 14px;
+  }
+  .btn-edit { background: #1e3a5f; color: #a8c4e0; }
+  .btn-del { background: #3a1e1e; color: #e07070; }
+  .no-results { text-align: center; color: #8B7355; padding: 40px; font-size: 15px; }
+  /* Modal */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    justify-content: center; align-items: center;
+    z-index: 100; padding: 16px;
+  }
+  .overlay.active { display: flex; }
+  .modal {
+    background: #16213E;
+    border: 1px solid #C9A84C55;
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%; max-width: 420px;
+    direction: rtl;
+  }
+  .modal h2 { color: #C9A84C; font-size: 18px; margin-bottom: 16px; }
+  .field-label { font-size: 12px; color: #8B7355; display: block; margin-bottom: 4px; }
+  .field-input {
+    background: #0d1b35;
+    border: 1px solid #8B7355;
+    border-radius: 8px;
+    color: #F0E6D3;
+    padding: 10px 14px;
+    font-size: 15px;
+    width: 100%;
+    direction: rtl;
+    outline: none;
+    margin-bottom: 10px;
+    font-family: inherit;
+  }
+  textarea.field-input { min-height: 80px; resize: vertical; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .btn-save { flex: 1; background: #C9A84C; color: #1A1A2E; border: none; border-radius: 8px; padding: 12px; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .btn-cancel { background: transparent; color: #8B7355; border: 1px solid #2a3a5c; border-radius: 8px; padding: 12px 16px; cursor: pointer; font-size: 14px; font-family: inherit; }
+  /* Toast */
+  .toast {
+    display: none; position: fixed; bottom: 24px;
+    left: 50%; transform: translateX(-50%);
+    background: #1e3a1e; border: 1px solid #4a8a4a;
+    color: #90d090; padding: 12px 24px;
+    border-radius: 10px; font-size: 14px;
+    font-weight: 600; z-index: 200; white-space: nowrap;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>💎 קהילת היהלומים</h1>
+    <p id="total-count">24 חברים ברשימה</p>
+  </div>
+</div>
+
+<div class="main">
+  <div class="toolbar">
+    <input class="search-input" id="search" placeholder="חיפוש לפי שם, תפקיד, אזור..." oninput="renderList()" />
+    <button class="btn btn-gold" onclick="openAdd()">+ הוסף חבר</button>
+    <button class="btn btn-outline" onclick="exportCSV()">ייצוא CSV</button>
+  </div>
+  <div class="count" id="results-count"></div>
+  <div id="list"></div>
+</div>
+
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <h2 id="modal-title">הוספת חבר חדש</h2>
+    <label class="field-label">שם מלא *</label>
+    <input class="field-input" id="f-name" placeholder="שם פרטי ושם משפחה" />
+    <label class="field-label">תפקיד / תחום *</label>
+    <input class="field-input" id="f-role" placeholder="לדוגמה: מנהל מוצר, Full Stack Developer..." />
+    <label class="field-label">אזור</label>
+    <input class="field-input" id="f-area" placeholder="לדוגמה: מרכז, השרון, חיפה..." />
+    <label class="field-label">הערות / איך להתחבר</label>
+    <textarea class="field-input" id="f-notes" placeholder="לדוגמה: LinkedIn, טלפון, אימייל..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-save" id="btn-save" onclick="saveForm()">הוסף לרשימה</button>
+      <button class="btn-cancel" onclick="closeModal()">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "diamond_community_v1";
+
+const defaultData = [
+  { id: 1, name: "טליה וגה", role: "סטוריטלינג ואסטרטגיית תוכן בשילוב AI", area: "אזור השרון", notes: "" },
+  { id: 2, name: "דוד שביט", role: "PMO", area: "אזור השרון והמרכז", notes: "" },
+  { id: 3, name: "דוד רפאל", role: "סייבר", area: "מרכז", notes: "" },
+  { id: 4, name: "דוד טסה", role: "סייבר", area: "מרכז", notes: "" },
+  { id: 5, name: "מאיה פרץ", role: "ניהול אדמיניסטרטיבי ורווחה", area: "צפון הארץ", notes: "" },
+  { id: 6, name: "הוגו פרנקנשטיין", role: "UX/UI Design", area: "מרכז והשרון", notes: "" },
+  { id: 7, name: "גונן מעתוק", role: "UX/UI Design", area: "מרכז", notes: "" },
+  { id: 8, name: "שרה טל", role: "ניהול פרויקטים", area: "מרכז", notes: "" },
+  { id: 9, name: "אור פרס", role: "מנהלת פיתוח עסקי", area: "אזור השפלה והמרכז", notes: "" },
+  { id: 10, name: "אסף ריסס", role: "פיתוח עסקי", area: "מרכז והשרון", notes: "" },
+  { id: 11, name: "איתי גנור", role: "שיווק ודיגיטל", area: "אזור המרכז והשרון", notes: "" },
+  { id: 12, name: "נטלי שטרנברג", role: 'מנכ"ל/סמנכ"לית', area: "אזור מרכז", notes: "" },
+  { id: 13, name: "חן לוי", role: "מנהלת רגולציה ואיכות - מכשור רפואי", area: "השפלה", notes: "" },
+  { id: 14, name: "נדב אפרתי", role: "Customer Success Manager", area: "אזור השרון והמרכז", notes: "" },
+  { id: 15, name: "מיטל אפריים מאור", role: 'ניהול HR בכיר / Director / VP / Senior HRBP / יד ימינה של מנכ"לית', area: "מצפון ועד קיסריה", notes: "" },
+  { id: 16, name: "אלישבע רוטבלט חדד", role: "Organizational Development / People Ops / HRBP", area: "מרכז והשרון", notes: "מחפשת תפקיד בצומת בין אנשים, אסטרטגיה והשפעה ארגונית" },
+  { id: 17, name: "אולגה מצקובסקי", role: "Senior Software Backend Engineer - Java, C++, Microservices, Spring Boot, Distributed Systems", area: 'יקנעם, צפון + מרכז (ת"א, ראשון, פ"ת, רעננה, כפר סבא)', notes: "לא כולל: לוד, רחובות, נס ציונה | כיום ב-Amdocs | מחפשת Hybrid/On-site באזור חיפה" },
+  { id: 18, name: "ענבל בנג'ו", role: 'רו"ח, סמנכ"לית כספים', area: "מרכז והשרון", notes: "" },
+  { id: 19, name: "יועד קוטקובסקי", role: "תפקידי פיתוח (בדיקות, תמיכה וקוד)", area: "השרון והמרכז", notes: "" },
+  { id: 20, name: "עמית ברק", role: "Director of Information Systems / VP Information Systems / Head of Business Technology / מנהל מערכות מידע ויישומים ארגוניים", area: "מרכז, מחדרה ועד גדרה", notes: "" },
+  { id: 21, name: "אלונה רזיאל-משרקי", role: "Full Stack Engineer - PHP, React, Node.js", area: "פתח תקווה, מרכז", notes: "10+ שנות ניסיון, SaaS ומערכות ניהול עסקי" },
+  { id: 22, name: "אלי גור", role: "מנהל מוצר", area: "לבירור", notes: "" },
+  { id: 23, name: "מיכל מנחם", role: "VP/Head of Digital & AI Transformation / Head of Enterprise Platforms / CIO", area: "לבירור", notes: "מחפשת תפקיד שמשלב טכנולוגיה ואסטרטגיה | חיפוש דיסקרטי" },
+  { id: 24, name: "אבירם קמין", role: "System QA / Product QA / System Validation - 7 שנות ניסיון (Intel, Sarine) | ISTQB", area: "חיפה, קיסריה, יקנעם, נתניה, חדרה והשרון", notes: "ניסיון: Linux, חומרה-תוכנה, חקירת תקלות | פתוח לאזורים נוספים" },
+];
+
+let members = [];
+let editId = null;
+
+function load() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    members = saved ? JSON.parse(saved) : defaultData;
+  } catch { members = defaultData; }
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(members)); } catch {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function renderList() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const filtered = members.filter(m =>
+    m.name.includes(q) || m.role.toLowerCase().includes(q) || m.area.includes(q) ||
+    m.name.toLowerCase().includes(q)
+  );
+  document.getElementById("total-count").textContent = members.length + " חברים ברשימה";
+  document.getElementById("results-count").textContent = q ? "נמצאו " + filtered.length + " תוצאות" : "";
+  const list = document.getElementById("list");
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="no-results">לא נמצאו תוצאות</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(m => `
+    <div class="card">
+      <div class="card-top">
+        <div class="card-info">
+          <div class="card-name">${escHtml(m.name)}</div>
+          <div class="card-role">${escHtml(m.role)}</div>
+          ${m.area ? `<div class="card-area">📍 ${escHtml(m.area)}</div>` : ""}
+          ${m.notes ? `<div class="card-notes">${escHtml(m.notes)}</div>` : ""}
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon btn-edit" onclick="openEdit(${m.id})">✏️</button>
+          <button class="btn-icon btn-del" onclick="deleteMember(${m.id})">🗑</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function openAdd() {
+  editId = null;
+  document.getElementById("modal-title").textContent = "הוספת חבר חדש";
+  document.getElementById("btn-save").textContent = "הוסף לרשימה";
+  ["f-name","f-role","f-area","f-notes"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("overlay").classList.add("active");
+}
+
+function openEdit(id) {
+  const m = members.find(x => x.id === id);
+  if (!m) return;
+  editId = id;
+  document.getElementById("modal-title").textContent = "עריכת פרטים";
+  document.getElementById("btn-save").textContent = "שמור שינויים";
+  document.getElementById("f-name").value = m.name;
+  document.getElementById("f-role").value = m.role;
+  document.getElementById("f-area").value = m.area;
+  document.getElementById("f-notes").value = m.notes;
+  document.getElementById("overlay").classList.add("active");
+}
+
+function closeModal() {
+  document.getElementById("overlay").classList.remove("active");
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById("overlay")) closeModal();
+}
+
+function saveForm() {
+  const name = document.getElementById("f-name").value.trim();
+  const role = document.getElementById("f-role").value.trim();
+  if (!name || !role) { alert("שם ותפקיד הם שדות חובה"); return; }
+  const area = document.getElementById("f-area").value.trim();
+  const notes = document.getElementById("f-notes").value.trim();
+  if (editId !== null) {
+    members = members.map(m => m.id === editId ? {...m, name, role, area, notes} : m);
+    showToast("עודכן בהצלחה");
+  } else {
+    members.push({ id: Date.now(), name, role, area, notes });
+    showToast("חבר חדש נוסף");
+  }
+  save(); closeModal(); renderList();
+}
+
+function deleteMember(id) {
+  if (!confirm("להסיר חבר זה מהרשימה?")) return;
+  members = members.filter(m => m.id !== id);
+  save(); renderList();
+  showToast("הוסר מהרשימה");
+}
+
+function exportCSV() {
+  const header = ["שם","תפקיד","אזור","הערות"];
+  const rows = members.map(m => [m.name, m.role, m.area, m.notes].map(v => '"' + v.replace(/"/g,'""') + '"'));
+  const csv = "\uFEFF" + [header, ...rows].map(r => r.join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "קהילת_היהלומים.csv"; a.click();
+  showToast("הקובץ מוריד...");
+}
+
+load();
+renderList();
+</script>
+</body>
+</html>
